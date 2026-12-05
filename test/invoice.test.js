@@ -26,7 +26,7 @@ function assertInvoiceFigures(actual, expected) {
   }, expected);
 }
 
-test('CURRENT BEHAVIOUR: #1001 mixed 5% and 18% HSN lines invoice at the default rate', function () {
+test('invoice matches checkout for #1001 mixed 5% and 18% HSN lines', function () {
   var result = compare({
     id: 1001,
     coupon: '',
@@ -37,10 +37,10 @@ test('CURRENT BEHAVIOUR: #1001 mixed 5% and 18% HSN lines invoice at the default
   });
 
   assertInvoiceFigures(result.invoice, {
-    subtotal: 610, discount: 0, tax: 109.8, cgst: 54.9, sgst: 54.9, total: 719.8,
+    subtotal: 610, discount: 0, tax: 66.9, cgst: 33.45, sgst: 33.45, total: 676.9,
     rows: [
       { gstPercent: 18, line: 280, lineTax: 50.4 },
-      { gstPercent: 18, line: 330, lineTax: 59.4 }
+      { gstPercent: 5, line: 330, lineTax: 16.5 }
     ]
   });
   assert.deepEqual(
@@ -49,7 +49,7 @@ test('CURRENT BEHAVIOUR: #1001 mixed 5% and 18% HSN lines invoice at the default
   );
 });
 
-test('CURRENT BEHAVIOUR: #1002 SAVE10 discounts gross invoice tax at 18%', function () {
+test('invoice matches checkout for #1002 applies SAVE10 before GST', function () {
   var result = compare({
     id: 1002,
     coupon: 'SAVE10',
@@ -60,10 +60,10 @@ test('CURRENT BEHAVIOUR: #1002 SAVE10 discounts gross invoice tax at 18%', funct
   });
 
   assertInvoiceFigures(result.invoice, {
-    subtotal: 1020, discount: 120.36, tax: 183.6, cgst: 91.8, sgst: 91.8, total: 1083.24,
+    subtotal: 1020, discount: 102, tax: 45.9, cgst: 22.95, sgst: 22.95, total: 963.9,
     rows: [
-      { gstPercent: 18, line: 640, lineTax: 115.2 },
-      { gstPercent: 18, line: 380, lineTax: 68.4 }
+      { gstPercent: 5, line: 640, lineTax: 28.8 },
+      { gstPercent: 5, line: 380, lineTax: 17.1 }
     ]
   });
   assert.deepEqual(
@@ -72,7 +72,7 @@ test('CURRENT BEHAVIOUR: #1002 SAVE10 discounts gross invoice tax at 18%', funct
   );
 });
 
-test('CURRENT BEHAVIOUR: #1004 invoice ignores SAVE10 max discount cap', function () {
+test('invoice matches checkout for #1004 applies the SAVE10 discount cap', function () {
   var result = compare({
     id: 1004,
     coupon: 'SAVE10',
@@ -82,8 +82,8 @@ test('CURRENT BEHAVIOUR: #1004 invoice ignores SAVE10 max discount cap', functio
   });
 
   assertInvoiceFigures(result.invoice, {
-    subtotal: 2240, discount: 264.32, tax: 403.2, cgst: 201.6, sgst: 201.6, total: 2378.88,
-    rows: [{ gstPercent: 18, line: 2240, lineTax: 403.2 }]
+    subtotal: 2240, discount: 150, tax: 104.5, cgst: 52.25, sgst: 52.25, total: 2194.5,
+    rows: [{ gstPercent: 5, line: 2240, lineTax: 104.5 }]
   });
   assert.deepEqual(
     { subtotal: result.checkout.subtotal, discount: result.checkout.discount, tax: result.checkout.tax, total: result.checkout.total },
@@ -91,7 +91,7 @@ test('CURRENT BEHAVIOUR: #1004 invoice ignores SAVE10 max discount cap', functio
   );
 });
 
-test('CURRENT BEHAVIOUR: #1008 all 18% HSN lines match checkout', function () {
+test('invoice matches checkout for #1008 all 18% HSN lines', function () {
   var result = compare({
     id: 1008,
     coupon: '',
